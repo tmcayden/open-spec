@@ -29,6 +29,8 @@ Files and command outputs available during execution:
 
 `@.project/features/{NNNN}/STATE.md`
 
+!`ls .project/features/*/STATE.md` to find the provided or latest feature ID if needed.
+
 **Extract from STATE.md:**
 
 | Field | Location in STATE.md |
@@ -69,6 +71,8 @@ ELSE:
 ```
 
 **STATE.md tells you exactly where to resume.** No scanning needed.
+
+**If you don't find a STATE.md:** loop through each feature and confirm with the user which feature we should execute. If you know the phase number but not the feature number, loop through each feature and confirm with the user which feature we should execute the provided phase for.
 
 ### 3. Load Phase Plan
 
@@ -292,7 +296,7 @@ When delegating to `@phase-executor` subagent for a task, use this format:
 
 **Context:**
 - Stack: [From STACK.md if needed]
-- Conventions: [From CONVENTIONS.md if creating new files]
+- Conventions: [From CONVENTIONS.md if creating new files or functions]
 - Decisions: [Relevant decisions from STATE.md Decisions Log]
 
 **Acceptance Criteria:**
