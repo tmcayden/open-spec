@@ -166,7 +166,7 @@ Contains:
 ### <output_requirements>
 
 The exact file path to write:
-- Format: `.project/features/{NNNN}/phases/phase-{N}/PLAN.md`
+- Format: `.project/features/{TICKET-ID}/phases/phase-{N}/PLAN.md`
 
 Requirements:
 - Objective (what and why)

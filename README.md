@@ -115,8 +115,8 @@ This analyzes your codebase and creates:
 ```
 
 Open Code will ask clarifying questions, then create:
-- `.project/features/0001/ROADMAP.md` — High-level plan with phases
-- `.project/features/0001/STATE.md` — Execution state tracker
+- `.project/features/TICKET-ID/ROADMAP.md` — High-level plan with phases  
+- `.project/features/TICKET-ID/STATE.md` — Execution state tracker
 
 Review the ROADMAP.md and adjust phases/goals as needed.
 
@@ -181,9 +181,9 @@ Shows current feature status, completed phases, and next steps.
 
 ### Argument Formats
 
-- Feature ID: `0001`
+- Feature ID: `LAMS-988` (ticket ID)
 - Phase number: `1`, `2`, `3`
-- Combined: `0001:2` (feature 0001, phase 2)
+- Combined: `LAMS-988:2` (feature LAMS-988, phase 2)
 
 ## Project Structure
 
@@ -197,7 +197,7 @@ After using spec-library, your project will have:
 │   ├── CONVENTIONS.md
 │   └── ARCHITECTURE.md
 ├── features/                    # Active features
-│   └── 0001/
+│   └── TICKET-ID/
 │       ├── ROADMAP.md           # High-level feature plan
 │       ├── STATE.md             # Execution state (source of truth)
 │       └── phases/
@@ -206,6 +206,6 @@ After using spec-library, your project will have:
 │           └── phase-2/
 │               └── PLAN.md
 └── archive/                     # Completed features
-    └── 0001/
+    └── TICKET-ID/
         └── ...
 ```

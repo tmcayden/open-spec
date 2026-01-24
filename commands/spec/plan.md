@@ -16,7 +16,7 @@ Transform high-level phases from a feature's ROADMAP.md into detailed, executabl
 
 ## Arguments
 
-- `feature-id` — Feature ID (4-digit number like "0001"), auto-detects highest if not provided
+- `feature-id` — Feature ID (ticket ID like "LAMS-988", "KYA-860"), auto-detects latest if not provided
 - `--force` — Overwrite existing PLAN.md files
 - `--phase N` — Plan only phase N (skip others)
 
@@ -27,7 +27,7 @@ Files and command outputs available during execution:
 - `@.project/codebase/STRUCTURE.md` — Project structure
 - `@.project/codebase/CONVENTIONS.md` — Code conventions
 - `!`ls .project/codebase/` — Verify codebase reference files exist
-- `!`ls -1 .project/features/ | sort -r | head -1` — Detect highest-numbered feature
+- `!`ls -1 .project/features/ | sort -r | head -1` — Detect latest feature (by modification time)
 - `!`ls .project/features/{FEATURE_ID}/ROADMAP.md` — Validate feature ROADMAP exists
 
 ## Process
@@ -42,12 +42,59 @@ Files and command outputs available during execution:
 
 ## Phase 2: Parse Arguments
 
-Extract from $ARGUMENTS:
-- Feature ID (4-digit number like "0001")
-- `--force` flag to overwrite existing plans
-- `--phase N` flag to plan single phase
+**Argument parsing logic:**
+```bash
+# Initialize variables
+FEATURE_ID=""
+FORCE_FLAG=""
+PHASE_FLAG=""
 
-**If no feature ID:** Detect highest-numbered feature directory: `!`ls -1 .project/features/ | sort -r | head -1``
+# Parse arguments using bash parameter processing
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --force)
+            FORCE_FLAG="--force"
+            shift
+            ;;
+        --phase)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: --phase requires a number"
+                exit 1
+            fi
+            PHASE_FLAG="--phase $2"
+            shift 2
+            ;;
+        -*)
+            echo "Error: Unknown option $1"
+            echo "Usage: /spec:plan [FEATURE_ID] [--force] [--phase N]"
+            exit 1
+            ;;
+        *)
+            if [[ -z "$FEATURE_ID" ]]; then
+                FEATURE_ID="$1"
+            else
+                echo "Error: Multiple feature IDs provided"
+                exit 1
+            fi
+            shift
+            ;;
+    esac
+done
+
+# If no feature ID provided, detect latest
+if [[ -z "$FEATURE_ID" ]]; then
+    FEATURE_ID=$(ls -1 .project/features/ 2>/dev/null | sort -r | head -1)
+    if [[ -z "$FEATURE_ID" ]]; then
+        echo "No features found. Create one first with /spec:new-feature"
+        exit 1
+    fi
+fi
+```
+
+**Variables available:**
+- `$FEATURE_ID` - Target feature identifier
+- `$FORCE_FLAG` - Set to "--force" if present, empty otherwise  
+- `$PHASE_FLAG` - Set to "--phase N" if present, empty otherwise
 
 ## Phase 3: Validate Feature
 
@@ -237,7 +284,7 @@ After all phases planned, display summary:
  PLANNING COMPLETE ✓
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-**Feature:** {NNNN} - {Feature Name}
+**Feature:** {TICKET-ID} - {Feature Name}
 **Phases Planned:** {N}
 
 | Phase | Name | Tasks | Status |
@@ -247,9 +294,9 @@ After all phases planned, display summary:
 | 3 | {Name} | {N} | ✓ Planned |
 
 **Files Created:**
-- .project/features/{NNNN}/phases/phase-1/PLAN.md
-- .project/features/{NNNN}/phases/phase-2/PLAN.md
-- .project/features/{NNNN}/phases/phase-3/PLAN.md
+- .project/features/{TICKET-ID}/phases/phase-1/PLAN.md
+- .project/features/{TICKET-ID}/phases/phase-2/PLAN.md
+- .project/features/{TICKET-ID}/phases/phase-3/PLAN.md
 
 ───────────────────────────────────────────────────────────────
 
@@ -257,16 +304,16 @@ After all phases planned, display summary:
 
 **Execute Phase 1** — run the first plan
 
-/spec:execute-phase {NNNN}:1
+/spec:execute-phase {TICKET-ID}:1
 
 <sub>/clear first → fresh context window</sub>
 
 ───────────────────────────────────────────────────────────────
 
 **Also available:**
-- `@.project/features/{NNNN}/phases/phase-1/PLAN.md` — review plan
-- `/spec:plan {NNNN} --phase 2` — re-plan specific phase
-- `/spec:plan {NNNN} --force` — regenerate all plans
+- `@.project/features/{TICKET-ID}/phases/phase-1/PLAN.md` — review plan
+- `/spec:plan {TICKET-ID} --phase 2` — re-plan specific phase
+- `/spec:plan {TICKET-ID} --force` — regenerate all plans
 
 ───────────────────────────────────────────────────────────────
 
@@ -277,7 +324,7 @@ After all phases planned, display summary:
 | `.project/codebase/` missing | "Run `/spec:new-project` first to create codebase reference files." |
 | `.project/features/` missing | "Run `/spec:new-feature` first to create a feature specification." |
 | Feature ID not found | "Feature {arg} not found. Available: {list}. Use `/spec:plan` without argument for latest." |
-| ROADMAP.md missing | "Feature {NNNN} has no ROADMAP.md. Create one with `/spec:new-feature`." |
+| ROADMAP.md missing | "Feature {TICKET-ID} has no ROADMAP.md. Create one with `/spec:new-feature`." |
 | No phases detected | "Could not detect phases in ROADMAP.md. Ensure phases follow `### Phase N: Name` format." |
 | Plans exist (no --force) | "Plans already exist. Use `--force` to regenerate or `--phase N` for specific phase." |
 | Planner agent fails | Log error, offer retry/skip/abort options |

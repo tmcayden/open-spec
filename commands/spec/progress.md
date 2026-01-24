@@ -1,5 +1,5 @@
 ---
-description: Show spec progress across phases and tasks under `.project/features/NNNN/`. Use to see what s done, what s blocked, and the next actionable task.
+description: Show spec progress across phases and tasks under `.project/features/{TICKET-ID}/`. Use to see what s done, what s blocked, and the next actionable task.
 ---
 
 **Creates:**
@@ -12,10 +12,10 @@ description: Show spec progress across phases and tasks under `.project/features
 ## Execution Context
 
 Files and command outputs available during execution:
-- `@.project/features/{NNNN}/phases/*/PLAN.md` — Phase plans with task entries
-- `@.project/features/{NNNN}/STATE.md` — Feature state (if exists)
+- `@.project/features/{TICKET-ID}/phases/*/PLAN.md` — Phase plans with task entries
+- `@.project/features/{TICKET-ID}/STATE.md` — Feature state (if exists)
 - `!`ls .project/features/` — List feature directories
-- `!`ls .project/features/{NNNN}/phases/phase-*/PLAN.md` — Find plan files
+- `!`ls .project/features/{TICKET-ID}/phases/phase-*/PLAN.md` — Find plan files
 
 ## Process
 
@@ -23,9 +23,32 @@ Files and command outputs available during execution:
 
 **Locate feature directory:**
 
-```text
-IF argument provided as 4-digit feature ID (e.g., 0001 ): target = .project/features/{argument}/
-ELSE: target = .project/features/{highest-numbered-directory}/
+```bash
+# Argument parsing using bash parameters
+case $# in
+    0)
+        # No arguments - auto-detect latest feature
+        TARGET_FEATURE=$(ls -1 .project/features/ 2>/dev/null | sort -r | head -1)
+        if [ -z "$TARGET_FEATURE" ]; then
+            echo "No features found. Create one first with /spec:new-feature"
+            exit 1
+        fi
+        ;;
+    1)
+        # One argument - use provided feature ID
+        TARGET_FEATURE="$1"
+        ;;
+    *)
+        # Too many arguments
+        echo "Usage: /spec:progress [FEATURE_ID]"
+        echo "Examples:"
+        echo "  /spec:progress LAMS-988    # Show progress for LAMS-988"
+        echo "  /spec:progress            # Show progress for latest feature"
+        exit 1
+        ;;
+esac
+
+TARGET_PATH=".project/features/$TARGET_FEATURE"
 ```
 
 **Validation:**
@@ -41,7 +64,7 @@ Error: [specific missing item]
 Required structure:
 .project/
   features/
-    NNNN/
+    TICKET-ID/
       ROADMAP.md
       phases/
         phase-N/
@@ -61,7 +84,7 @@ Find all `PLAN.md` files: `.project/features/*/phases/*/PLAN.md`
 **Discovery Process:**
 1. List all `phase-*` directories under the feature
 2. Sort numerically (phase-1, phase-2, phase-3, ...)
-3. Read each `@.project/features/{NNNN}/phases/phase-*/PLAN.md` file
+3. Read each `@.project/features/{TICKET-ID}/phases/phase-*/PLAN.md` file
 
 **Extract Phase Metadata:**
 
@@ -73,7 +96,7 @@ For each phase PLAN.md, extract:
 
 **Parse tasks:**
 
-Scan each `@.project/features/{NNNN}/phases/phase-*/PLAN.md` for task entries:
+Scan each `@.project/features/{TICKET-ID}/phases/phase-*/PLAN.md` for task entries:
 ```text
 - [ ] **[TASK-N.X]** [Title] → Pending
 - [x] **[TASK-N.X]** [Title] → Complete
@@ -127,7 +150,7 @@ For each phase:
 ```text
 SPEC PROGRESS
 ============================================================
-Feature: NNNN - [Feature Name]
+Feature: TICKET-ID - [Feature Name]
 Updated: YYYY-MM-DD HH:MM
 ============================================================
 
@@ -260,16 +283,16 @@ No executable tasks available. Review blockers and resolve dependencies.
 | Scenario | Output |
 |----------|--------|
 | No features directory | No features found. Run `/spec:new-feature` first. |
-| Feature not found | Feature {NNNN} not found. Available: {list} |
-| No phases directory | Feature {NNNN} has no phases. Run `/spec:plan` first. |
-| No PLAN.md files | No plan files found. Run `/spec:plan {NNNN}` to create them. |
+| Feature not found | Feature {TICKET-ID} not found. Available: {list} |
+| No phases directory | Feature {TICKET-ID} has no phases. Run `/spec:plan` first. |
+| No PLAN.md files | No plan files found. Run `/spec:plan {TICKET-ID}` to create them. |
 | All tasks complete | Show 100% with celebration message |
 
 ## Phase 8: Compact Output
 
 **For quick status checks, support a compact view:**
 ```text
-PROGRESS: 0001 - [Feature Name]
+PROGRESS: TICKET-ID - [Feature Name]
 ================================
 Phase 1: [####] 4/4 COMPLETE
 Phase 2: [##..] 2/4 IN PROGRESS <- Current Phase

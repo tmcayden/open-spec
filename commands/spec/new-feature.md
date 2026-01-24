@@ -36,8 +36,77 @@ Create a new feature specification directory with a comprehensive ROADMAP.md tha
 1. **Verify `.project/codebase/` exists:**
    `!`[ ! -d .project/codebase ] && echo "ERROR: Please run /spec:new-project first to create codebase reference files." && exit 1``
 
-2. **Determine the next feature number:**
-   `!`LAST=$(ls -1 .project/features 2>/dev/null | grep -E '^[0-9]{4}$' | sort -n | tail -1); if [ -z "$LAST" ]; then NEXT="0001"; else NEXT=$(printf "%04d" $((10#$LAST + 1))); fi; echo "Next feature number: $NEXT"``
+2. **Parse ticket ID and description from user arguments:**
+   ```
+   # Use bash argument parsing - $1 is first word, $2+ are remaining arguments
+   if [ -z "$1" ]; then
+       echo "Usage: /spec:new-feature TICKET-ID Description of feature"
+       echo "Examples:"
+       echo "  /spec:new-feature LAMS-988 Datapoints Tab Changes - Defining Datasets"
+       echo "  /spec:new-feature KYA-860 Resolve Issues Where parameter w/TMDL should be 4a"
+       echo "  /spec:new-feature #123 Fix login bug"
+       echo ""
+       echo "Supported ticket ID formats:"
+       echo "  JIRA-style: LAMS-988, KYA-860, PROJ-245"
+       echo "  GitHub-style: #123, owner/repo#456" 
+       echo "  Generic: ABC-123, PROJECT-456"
+       exit 1
+   fi
+   
+   # Extract potential ticket ID from first argument
+   POTENTIAL_TICKET="$1"
+   DESCRIPTION="$2"
+   
+   # If user provided more than 2 args, capture the full description
+   if [ $# -gt 2 ]; then
+       shift 2  # Remove first two arguments
+       DESCRIPTION="$DESCRIPTION $*"
+   fi
+   
+   # Define ticket ID validation patterns
+   JIRA_PATTERN='^[A-Z][A-Z0-9]{1,8}-[0-9]{1,6}$'
+   GENERIC_PATTERN='^[A-Z]{2,10}-[0-9]{1,6}$'
+   GITHUB_PATTERN='^#[0-9]{1,6}$'
+   REPO_PATTERN='^[a-zA-Z0-9-_]+/[a-zA-Z0-9-_]+#[0-9]{1,6}$'
+   
+   # Validate ticket ID format
+   if ! echo "$POTENTIAL_TICKET" | grep -qE "$JIRA_PATTERN|$GENERIC_PATTERN|$GITHUB_PATTERN|$REPO_PATTERN"; then
+       echo "Invalid ticket ID format: $POTENTIAL_TICKET"
+       echo "Expected formats: LAMS-988, KYA-860, #123, owner/repo#123"
+       echo ""
+       echo "Usage: /spec:new-feature TICKET-ID Description of feature"
+       exit 1
+   fi
+   
+   # Check if description is provided
+   if [ -z "$DESCRIPTION" ]; then
+       echo "Ticket ID detected: $POTENTIAL_TICKET"
+       echo "But no description provided."
+       echo ""
+       echo "Please provide a description for the feature:"
+       echo -n "Description: "
+       read -r DESCRIPTION
+       
+       if [ -z "$DESCRIPTION" ]; then
+           echo "Description is required."
+           exit 1
+       fi
+   fi
+   
+   # Check if feature already exists
+   if [ -d ".project/features/$POTENTIAL_TICKET" ]; then
+       echo "Feature $POTENTIAL_TICKET already exists!"
+       echo "Existing features:"
+       ls -1 .project/features/ | sort
+       exit 1
+   fi
+   
+   # Set variables for rest of script
+   NEXT="$POTENTIAL_TICKET"
+   FEATURE_NAME="$DESCRIPTION"
+   
+   echo "Creating feature: $NEXT - $FEATURE_NAME"
+   ```
 
 **If prerequisites fail:** Inform the user: "Please run `/spec:new-project` first to create codebase reference files." Stop execution.
 
@@ -68,7 +137,7 @@ Based on what they said, ask follow-up questions that dig into their response. K
 
 ## Phase 3: Create Feature Directory
 
-`!`mkdir -p .project/features/NNNN``
+`!`mkdir -p .project/features/$NEXT``
 
 ## Phase 4: Create ROADMAP.md
 
@@ -80,10 +149,10 @@ Based on what they said, ask follow-up questions that dig into their response. K
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-**Read codebase context files** to understand the project, then create `.project/features/NNNN/ROADMAP.md`:
+**Read codebase context files** to understand the project, then create `.project/features/$NEXT/ROADMAP.md`:
 
 ```markdown
-# Feature NNNN: [Feature Name]
+# Feature $NEXT: $FEATURE_NAME
 
 > Created: YYYY-MM-DD
 > Status: Draft
@@ -202,10 +271,10 @@ Prefer **2-3 phases** total. More implementation phases can be added but only if
 
 ## Phase 5: Create STATE.md
 
-Create `.project/features/NNNN/STATE.md` to track feature execution progress:
+Create `.project/features/$NEXT/STATE.md` to track feature execution progress:
 
 ```markdown
-# Feature NNNN: [Feature Name] — State
+# Feature $NEXT: $FEATURE_NAME — State
 
 > Last updated: YYYY-MM-DD
 
@@ -249,14 +318,14 @@ Create `.project/features/NNNN/STATE.md` to track feature execution progress:
 
 ## Output
 
-- `.project/features/NNNN/ROADMAP.md`
-- `.project/features/NNNN/STATE.md`
+- `.project/features/$NEXT/ROADMAP.md`
+- `.project/features/$NEXT/STATE.md`
 
 ## Success Criteria
 
 - [ ] Prerequisites verified (codebase reference files exist)
-- [ ] Feature number determined (auto-incremented)
-- [ ] Feature directory created at `.project/features/NNNN/`
+- [ ] Ticket ID and description parsed from user input
+- [ ] Feature directory created at `.project/features/$NEXT/`
 - [ ] ROADMAP.md populated with comprehensive but realistic plan
 - [ ] STATE.md initialized for progress tracking
 - [ ] All placeholder sections filled with actual analysis
@@ -272,12 +341,12 @@ Present completion with next steps:
  SPEC ► FEATURE CREATED ✓
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-**Feature NNNN: [Feature Name]**
+**Feature $NEXT: $FEATURE_NAME**
 
  Artifact   Location
--------------------------------------------------
- Roadmap    `.project/features/NNNN/ROADMAP.md`
- State      `.project/features/NNNN/STATE.md`
+ -------------------------------------------------
+  Roadmap    `.project/features/$NEXT/ROADMAP.md`
+  State      `.project/features/$NEXT/STATE.md`
 
 **[N] phases**  Ready to implement ✓
 
@@ -293,9 +362,13 @@ Present completion with next steps:
 ───────────────────────────────────────────────────────────────
 ```
 
+Update completion report with actual values:
+`!`sed -i "s/\$NEXT/$NEXT/g; s/\$FEATURE_NAME/$FEATURE_NAME/g" .project/features/$NEXT/ROADMAP.md .project/features/$NEXT/STATE.md``
+
 Report to the user:
-1. Feature ID and directory location
-2. Summary of the planned approach
-3. Key phases and major tasks
-4. Any questions or areas needing clarification
-5. Suggested next step
+1. Ticket ID and directory location
+2. Feature name/description
+3. Summary of the planned approach
+4. Key phases and major tasks
+5. Any questions or areas needing clarification
+6. Suggested next step

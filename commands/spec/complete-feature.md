@@ -8,7 +8,7 @@ Archive a completed feature after all phases pass. Verifies all phases are compl
 
 ```bash
 /spec:complete-feature # Archive ALL 100% complete features
-/spec:complete-feature 0001 # Archive specific feature by ID
+/spec:complete-feature LAMS-988 # Archive specific feature by ID
 ```
 
 ## Process
@@ -17,10 +17,33 @@ Archive a completed feature after all phases pass. Verifies all phases are compl
 
 **Argument Resolution:**
 
+```bash
+# Argument parsing using bash parameters
+case $# in
+    0)
+        # No arguments - archive all completed features
+        MODE="ALL"
+        TARGET_ID=""
+        ;;
+    1)
+        # One argument - archive specific feature
+        MODE="SINGLE"
+        TARGET_ID="$1"
+        ;;
+    *)
+        # Too many arguments
+        echo "Usage: /spec:complete-feature [FEATURE_ID]"
+        echo "Examples:"
+        echo "  /spec:complete-feature LAMS-988    # Archive specific feature"
+        echo "  /spec:complete-feature             # Archive all completed features"
+        exit 1
+        ;;
+esac
 ```
-IF argument provided as 4-digit feature ID (e.g., 0001): mode = SINGLE target_id = argument
-ELSE IF no argument: mode = ALL target_id = null
-```
+
+**Variables available:**
+- `$MODE` - Set to "SINGLE" or "ALL" 
+- `$TARGET_ID` - Target feature ID for single mode, empty for all mode
 
 **Validate Base Structure:**
 
@@ -38,7 +61,7 @@ Error: [specific missing item]
 Required structure:
 .project/
   features/
-    NNNN/
+    TICKET-ID/
       ROADMAP.md
       phases/
         phase-N/
@@ -112,11 +135,11 @@ Example STATE.md Phase Progress table:
 Prefer `Grep` for portability (instead of shell `grep`). Example patterns:
 
 **For incomplete tasks:**
-- Path: `.project/features/NNNN/phases/`
+- Path: `.project/features/TICKET-ID/phases/`
 - Regex: `^\s*- \[ \] \*\*\[TASK-`
 
 **For complete phases in STATE.md:**
-- Path: `.project/features/NNNN/STATE.md`
+- Path: `.project/features/TICKET-ID/STATE.md`
 - Regex: `✅ Complete`
 
 ### Phase 3: Verify Before Archiving
@@ -133,7 +156,7 @@ If user requests archiving a feature that is NOT 100% complete:
 COMPLETE FEATURE: Confirmation Required
 ================================================================
 
-Feature 0001 is NOT fully complete.
+Feature TICKET-ID is NOT fully complete.
 
 Current Status:
   [########............] 40% Complete
@@ -169,10 +192,10 @@ Reply  yes  to archive anyway, or  no  to cancel.
 ```
 .project/
   features/          # Active features
-    0001/
-    0002/
+    TICKET-ID-1/
+    TICKET-ID-2/
   archive/           # Completed features (create if missing)
-    0001/
+    TICKET-ID-1/
 ```
 
 **Create Archive Directory:**
@@ -185,13 +208,13 @@ Reply  yes  to archive anyway, or  no  to cancel.
 
 For each feature being archived:
 
-`!`mv .project/features/NNNN .project/archive/NNNN``
+`!`mv .project/features/TICKET-ID .project/archive/TICKET-ID``
 
 **Verify Move Success:**
 
 After moving, verify:
-1. Source directory no longer exists: `.project/features/NNNN`
-2. Target directory exists: `.project/archive/NNNN`
+1. Source directory no longer exists: `.project/features/TICKET-ID`
+2. Target directory exists: `.project/archive/TICKET-ID`
 3. All files transferred (check file count matches)
 
 ### Phase 6: Generate Report
@@ -202,7 +225,7 @@ After moving, verify:
 FEATURE ARCHIVED
 ================================================================
 
-Feature: 0001 - [Feature Name]
+Feature: TICKET-ID - [Feature Name]
 Archived: YYYY-MM-DD HH:MM
 
 ================================================================
@@ -216,16 +239,16 @@ ARCHIVE SUMMARY
 | Phases          | N                             |
 | Total Tasks     | NN                            |
 | Completion      | 100%                          |
-| Previous Path   | .project/features/0001/       |
-| Archive Path    | .project/archive/0001/        |
+| Previous Path   | .project/features/TICKET-ID/       |
+| Archive Path    | .project/archive/TICKET-ID/        |
 
-================================================================
+===============================================================
 
-Feature 0001 has been archived.
+Feature TICKET-ID has been archived.
 It will no longer appear in active feature lists.
 
 To view archived features: ls .project/archive/
-To restore: mv .project/archive/0001 .project/features/0001
+To restore: mv .project/archive/TICKET-ID .project/features/TICKET-ID
 
 ================================================================
 ```
@@ -244,10 +267,10 @@ ARCHIVED FEATURES
 ================================================================
 
 | Feature | Name                    | Phases | Tasks | Status   |
-|---------|-------------------------|--------|-------|----------|
-| 0001    | User Authentication     | 4      | 16    | Archived |
-| 0003    | API Rate Limiting       | 2      | 8     | Archived |
-| 0005    | Dashboard Widgets       | 3      | 12    | Archived |
+|-----------|-------------------------|--------|-------|----------|
+| LAMS-988   | User Authentication     | 4      | 16    | Archived |
+| KYA-860    | API Rate Limiting       | 2      | 8     | Archived |
+| PROJ-245   | Dashboard Widgets       | 3      | 12    | Archived |
 
 ================================================================
 SUMMARY
@@ -266,7 +289,7 @@ Archived features moved to: .project/archive/
 They will no longer appear in active feature lists.
 
 To view archived features: ls .project/archive/
-To restore a feature: mv .project/archive/NNNN .project/features/NNNN
+To restore a feature: mv .project/archive/TICKET-ID .project/features/TICKET-ID
 
 ================================================================
 ```
@@ -281,14 +304,14 @@ No 100% complete features found.
 
 Active Features:
 | Feature | Name                | Progress |
-|---------|---------------------|----------|
-| 0002    | Payment Processing  | 75%      |
-| 0004    | Email Notifications | 50%      |
+|-----------|---------------------|----------|
+| PROJ-123  | Payment Processing  | 75%      |
+| API-456    | Email Notifications | 50%      |
 
 Complete features before archiving, or specify a feature ID
 to force-archive an incomplete feature:
 
-  /spec:complete-feature 0002
+  /spec:complete-feature PROJ-123
 
 ================================================================
 ```
@@ -300,8 +323,8 @@ to force-archive an incomplete feature:
 | No features directory | "No features found. Run `/spec:new-feature` first." |
 | Feature ID not found | "Feature {NNNN} not found. Available: {list}" |
 | Archive directory creation fails | "Failed to create archive directory. Check permissions." |
-| Move operation fails | "Failed to move feature {NNNN}. Error: {details}" |
-| Feature already in archive | "Feature {NNNN} is already archived." |
+| Move operation fails | "Failed to move feature {TICKET-ID}. Error: {details}" |
+| Feature already in archive | "Feature {TICKET-ID} is already archived." |
 
 **Move Failure Recovery:**
 
@@ -311,7 +334,7 @@ If move fails mid-operation:
 COMPLETE FEATURE: Archive Failed
 ================================================================
 
-Error moving feature 0001 to archive.
+Error moving feature TICKET-ID to archive.
 
 Error: [specific error message]
 
@@ -321,7 +344,7 @@ Current State:
 
 Recovery Options:
 A) Retry the archive operation
-B) Manually move: mv .project/features/0001 .project/archive/0001
+B) Manually move: mv .project/features/TICKET-ID .project/archive/TICKET-ID
 C) Check file permissions and disk space
 
 No changes have been made to other features.
@@ -347,7 +370,7 @@ Prefer tool-based counting for portability:
 
 Extract feature name from ROADMAP.md:
 
-`@.project/features/NNNN/ROADMAP.md`
+`@.project/features/TICKET-ID/ROADMAP.md`
 
 The first heading typically contains the feature name.
 
@@ -378,5 +401,5 @@ This command complements:
 
 Typical workflow:
 1. `/spec:progress` - Verify feature is 100% complete
-2. `/spec:complete-feature 0001` - Archive the completed feature
+2. `/spec:complete-feature TICKET-ID` - Archive the completed feature
 3. Continue working on remaining active features

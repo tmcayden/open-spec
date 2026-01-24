@@ -17,9 +17,9 @@ Context budget: ~15% orchestrator, 100% fresh per subagent.
 
 Files and command outputs available during execution:
 - `@CLAUDE.md` — Project-wide context
-- `@.project/features/{NNNN}/STATE.md` — Feature state (primary - determines current position)
+- `@.project/features/{TICKET-ID}/STATE.md` — Feature state (primary - determines current position)
 - `@.project/codebase/STACK.md` — Technology stack (only if needed)
-- `@.project/features/{NNNN}/phases/phase-{N}/PLAN.md` — Phase plan to execute
+- `@.project/features/{TICKET-ID}/phases/phase-{N}/PLAN.md` — Phase plan to execute
 
 ## Execution Process
 
@@ -27,9 +27,10 @@ Files and command outputs available during execution:
 
 **STATE.md is the source of truth.** Read it first to determine current position:
 
-`@.project/features/{NNNN}/STATE.md`
+!`ls ./.project/features/*/STATE.md | sort -r`
 
-!`ls .project/features/*/STATE.md` to find the provided or latest feature ID if needed.
+Read the latest STATE.md for the target or latest feature:
+!`cat .project/features/{TICKET-ID}/STATE.md`
 
 **Extract from STATE.md:**
 
@@ -43,9 +44,75 @@ Files and command outputs available during execution:
 
 **If STATE.md shows phase already complete:** Skip to next incomplete phase or report feature complete.
 
-### 2. Resolve Target Phase
+### 2. Resolve Target Feature and Phase
 
 The user may provide: `$ARGUMENTS`
+
+**Parse feature ID and phase:**
+- Format: `TICKET-ID:N` (e.g., `LAMS-988:1`, `KYA-860:2`)
+- If only phase number provided: auto-detect latest feature
+- If no arguments: use latest feature and current phase from STATE.md
+
+**Argument parsing logic:**
+```bash
+# Use bash argument parsing
+case $# in
+    0)
+        # No arguments - auto-detect latest feature and current phase
+        FEATURE_ID=$(ls -1 .project/features/ 2>/dev/null | sort -r | head -1)
+        if [ -z "$FEATURE_ID" ]; then
+            echo "No features found. Create one first with /spec:new-feature"
+            exit 1
+        fi
+        # Read current phase from STATE.md
+        if [ -f ".project/features/$FEATURE_ID/STATE.md" ]; then
+            PHASE_NUM=$(grep "Phase:" ".project/features/$FEATURE_ID/STATE.md" | grep -oE '[0-9]+')
+        else
+            PHASE_NUM="1"
+        fi
+        ;;
+    1)
+        # One argument - check if TICKET-ID:PHASE format or just PHASE
+        if echo "$1" | grep -q ":"; then
+            # TICKET-ID:PHASE format
+            FEATURE_ID="${1%%:*}"
+            PHASE_NUM="${1##*:}"
+        else
+            # Just phase number - auto-detect latest feature
+            FEATURE_ID=$(ls -1 .project/features/ 2>/dev/null | sort -r | head -1)
+            PHASE_NUM="$1"
+        fi
+        ;;
+    *)
+        # Too many arguments
+        echo "Usage: /spec:execute-phase [TICKET-ID:]PHASE_NUMBER"
+        echo "Examples:"
+        echo "  /spec:execute-phase LAMS-988:1  # Feature LAMS-988, phase 1"
+        echo "  /spec:execute-phase 1           # Latest feature, phase 1"
+        echo "  /spec:execute-phase             # Latest feature, current phase"
+        exit 1
+        ;;
+esac
+
+# Validate feature exists
+if [ ! -d ".project/features/$FEATURE_ID" ]; then
+    echo "Feature $FEATURE_ID not found!"
+    echo "Available features:"
+    ls -1 .project/features/ | sort
+    exit 1
+fi
+
+# Validate phase format
+if ! echo "$PHASE_NUM" | grep -qE '^[0-9]+$'; then
+    echo "Invalid phase number: $PHASE_NUM"
+    echo "Expected format: TICKET-ID:N or N"
+    exit 1
+fi
+```
+
+**Use parsed variables:**
+- `$FEATURE_ID` for feature directory
+- `$PHASE_NUM` for phase number
 
 **Argument parsing:**
 ```
@@ -78,7 +145,7 @@ ELSE:
 
 Read the plan file for the target phase:
 
-`@.project/features/{NNNN}/phases/phase-{N}/PLAN.md`
+`@.project/features/{TICKET-ID}/phases/phase-{N}/PLAN.md`
 
 **Extract from PLAN.md:**
 
@@ -162,8 +229,8 @@ Route based on execution status (see below).
 
 **Before spawning, read file contents.** Context must be gathered before spawning agents:
 
-- `@.project/features/{NNNN}/phases/phase-{N}/PLAN.md` — Phase plan
-- `@.project/features/{NNNN}/STATE.md` — Feature state
+- `@.project/features/{TICKET-ID}/phases/phase-{N}/PLAN.md` — Phase plan
+- `@.project/features/{TICKET-ID}/STATE.md` — Feature state
 - `@.project/codebase/STACK.md` — Technology stack
 
 **Spawn all tasks in a sequence with parallel `@phase-executor` calls:**
@@ -283,10 +350,10 @@ When delegating to `@phase-executor` subagent for a task, use this format:
 **Commit enabled:** {Yes/No}
 
 **Phase Context:**
-- Feature: {NNNN}
+- Feature: {TICKET-ID}
 - Phase: {N} - {Phase Name}
-- Plan file: .project/features/{NNNN}/phases/phase-{N}/PLAN.md
-- State file: .project/features/{NNNN}/STATE.md
+- Plan file: .project/features/{TICKET-ID}/phases/phase-{N}/PLAN.md
+- State file: .project/features/{TICKET-ID}/STATE.md
 
 **Task Description:**
 [Full description from PLAN.md's task section]
@@ -366,7 +433,7 @@ Output this markdown directly (not as a code block). Route based on status:
  SPEC ► PHASE {N} COMPLETE ✓
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-**Feature {NNNN} - Phase {N}: {Name}**
+**Feature {TICKET-ID} - Phase {N}: {Name}**
 
 {X} tasks executed
 All tasks verified ✓
@@ -393,7 +460,7 @@ All tasks verified ✓
  SPEC ► FEATURE COMPLETE 🎉
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-**Feature {NNNN}: {Feature Name}**
+**Feature {TICKET-ID}: {Feature Name}**
 
 {N} phases completed
 All phase goals verified ✓
@@ -404,7 +471,7 @@ All phase goals verified ✓
 
 **Complete feature** — final validation and cleanup
 
-/spec:complete-feature {NNNN}
+/spec:complete-feature {TICKET-ID}
 
 <sub>/clear first → fresh context window</sub>
 
@@ -423,7 +490,7 @@ All phase goals verified ✓
 **Phase {N}: {Name}**
 
 Score: {X}/{Y} tasks complete
-Report: .project/features/{NNNN}/STATE.md
+Report: .project/features/{TICKET-ID}/STATE.md
 
 ### What's Missing
 
@@ -522,7 +589,7 @@ When commit is NOT enabled:
 | STATE.md not found | "Feature STATE.md not found. Run `/spec:new-feature` first." |
 | PLAN.md not found | "Phase {N} not planned. Run `/spec:plan {feature_id}` first." |
 | Phase already complete | "Phase {N} is already complete. Try `/spec:execute-phase {N+1}` for next phase." |
-| All phases complete | "All phases complete for feature {NNNN}. Run `/spec:complete-feature`." |
+| All phases complete | "All phases complete for feature {TICKET-ID}. Run `/spec:complete-feature`." |
 | Agent not available | Fall back to generic Task execution |
 | Build fails after task | Mark task failed in STATE.md, continue with independent tasks |
 | Circular dependency | Report: "Circular dependency detected: TASK-X -> TASK-Y -> TASK-X" |
