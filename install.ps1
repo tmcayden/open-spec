@@ -39,26 +39,26 @@ function Install-ToDirectory {
     New-Item -ItemType Directory -Force -Path "$TargetDir\agents" | Out-Null
     New-Item -ItemType Directory -Force -Path "$TargetDir\tools" | Out-Null
 
-    # Copy commands
+# Copy commands
     if (Test-Path "$StagingDir\commands") {
-        Get-ChildItem "$StagingDir\commands" -File | ForEach-Object {
-            Copy-Item $_.FullName "$TargetDir\commands\" -Force
+        Get-ChildItem "$StagingDir\commands" | ForEach-Object {
+            Copy-Item $_.FullName "$TargetDir\commands\" -Force -Recurse
         }
         Write-Host "  - Installed commands"
     }
 
     # Copy agents
     if (Test-Path "$StagingDir\agents") {
-        Get-ChildItem "$StagingDir\agents" -File | ForEach-Object {
-            Copy-Item $_.FullName "$TargetDir\agents\" -Force
+        Get-ChildItem "$StagingDir\agents" | ForEach-Object {
+            Copy-Item $_.FullName "$TargetDir\agents\" -Force -Recurse
         }
         Write-Host "  - Installed agents"
     }
 
     # Copy tools
     if (Test-Path "$StagingDir\tools") {
-        Get-ChildItem "$StagingDir\tools" -File | ForEach-Object {
-            Copy-Item $_.FullName "$TargetDir\tools\" -Force
+        Get-ChildItem "$StagingDir\tools" | ForEach-Object {
+            Copy-Item $_.FullName "$TargetDir\tools\" -Force -Recurse
         }
         Write-Host "  - Installed tools"
     }
