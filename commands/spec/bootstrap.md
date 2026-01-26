@@ -1,25 +1,56 @@
 ---
 description: Recursively parse folder structure and create localized AGENTS.md documentation by invoking agents dynamically.
+permission:
+  task:
+    bootstrap-agent: allow
 ---
 
 ## Purpose
 
-The `bootstrap` command is designed to generate an `AGENTS.md` file at each level of a project directory. This command systematically creates localized documentation to provide developers and agents with context, enhance understanding, and improve contribution practices.
+Generate and maintain a localized AGENTS.md documentation file at every directory level of the project to provide context, conventions, and structural guidance for developers and agents.
 
 ## Execution Flow
 
 1. **Initialization:**
-   - Executes the root-level `bootstrap-agent.md` with the repository's root directory.
-   - Skips directories and files defined in `.gitignore`.
-   - Ensures the root `AGENTS.md` exists; if not, creates it by referencing the @templates/AGENTS.md template.
+   - Execute the root-level `bootstrap-agent.md` with the repository's root directory.
+   - Skip directories and files defined in `.gitignore`.
+   - Ensure the root `AGENTS.md` exists; if not, create it following this template:
+
+```markdown
+# AGENTS.md
+
+Welcome to the documentation structure of this repository. Each directory in this project is equipped with an `AGENTS.md` file to provide localized context and best practices.
+
+## Purpose
+
+The purpose of the `AGENTS.md` files is to:
+
+- Offer guidance for agents or developers working in the folder.
+- Document conventions, structure, and key information about the folder.
+- Serve as a starting point for understanding the code within that directory.
+
+## Contributing
+
+Feel free to update or improve the `AGENTS.md` file in any folder as you work. The goal is to help future developers or agents ramp up quickly and follow best practices.
+
+## Structure
+
+This top-level `AGENTS.md` serves as a template for all sub-folders. Each sub-folder's `AGENTS.md` includes:
+
+- A summary of files in the folder.
+- Documentation of sub-directories and their contents.
+- Unique conventions or considerations for that folder.
+```
 
 2. **Recursive Depth-First Traversal:**
-   - For each directory visited:
-     - Summarize the purpose of files and subdirectories.
-     - Write a concise `AGENTS.md` for the directory.
-     - Invoke sub-agents for subdirectories recursively.
+   Perform a \*\*Depth-First Search (DFS) traversal across the directory tree and apply the following logic at each node:
+
+- **Analyze** the purpose of all files and subdirectories within the current path.
+- **Spawn** sub-agents for each discovered subdirectory to continue the recursive generation.
+- **Genearate** a concise `AGENTS.md` localized for the directory once all summaries are received from spawned sub-agents.
 
 3. **File Parsing Rules:**
+   - **RESPECT** the .gitignore files of the repository. Before reading any file, or starting an agent on a sub-folder, ensure it does NOT match any pattern in the root level .gitignore
    - Skip binaries and irrelevant files (e.g., contents of `node_modules`).
    - Read a small portion of large files for context.
    - Focus on developer-relevant files: `.yml`, `.yaml`, `.sh`, `.js`, `.py`, `.md`.
@@ -28,36 +59,30 @@ The `bootstrap` command is designed to generate an `AGENTS.md` file at each leve
 
 #### Core Logic
 
-- **Orchestrator (this command):**
-  - Validates the project structure.
-  - Invokes the `bootstrap-agent.md.md` for initial folder input.
+- **Orchestrator:**
+  - Validate the project structure.
+  - Trigger `bootstrap-agent.md` for the current folder path.
+  - Aggregate metadata returned from sub-agents to ensure parent-level summaries remain accurate.
 
-- **`bootstrap-agent.md`:**
-  - Reads the directory contents.
-  - Writes `AGENTS.md` summaries for files and subdirectories.
-  - Invokes new agents as needed.
+#### Dynamic Agent Invocation
 
-#### Agent Invocation
-
-This command spawns sub-agents dynamically as directories are parsed.
+Invoke sub-agents using the following standardized prompt format:
 
 - **Initial Invocation:**
 
   ```plaintext
-  @bootstrap \n **Prompt:** Directory: <root>\n {  \"summary\": "...", \"metadata\": { \"type\": "json object", \"content\": "directory/files parsed\" } }
+  @bootstrap
+  **Prompt:** <current path>
+  {
+    "summary": "Contextual overview generated for this level",
+    "metadata": {
+        "type": "directory_manifest",
+        "content": "list of parsed files and sub-folders"
+    }
+  }
   ```
 
   - Subsequent directories will recursively pass the subdirectory path and metadata to new tasks.
-
-## Usage Examples
-
-### Bootstrapping the Current Project
-
-```shell
-/spec:bootstrap
-```
-
-Generates `AGENTS.md` recursively throughout the entire project.
 
 ## Constraints
 
