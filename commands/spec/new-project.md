@@ -37,37 +37,37 @@ Gather project information using these commands:
 
 ### Phase 2: Delegate to Surveyor
 
-Call the `new-project.surveyor` sub-command to handle `STACK.md` generation and analyze the project's technology stack. Verify that the output file `.project/codebase/STACK.md` exists and is populated before proceeding.
+Call the `new-project-surveyor` sub-command to handle `STACK.md` generation and analyze the project's technology stack. Verify that the output file `.project/codebase/STACK.md` exists and is populated before proceeding.
 
 ```yaml
-- Call `/spec/new-project.surveyor`.
+- Call `/spec/new-project-surveyor`.
 - Validate `.project/codebase/STACK.md` file completeness.
 ```
 
 ### Phase 3: Delegate to Cartographer
 
-Call the `new-project.cartographer` sub-command to handle `STRUCTURE.md` generation and analyze the directory layout. Verify that the output file `.project/codebase/STRUCTURE.md` exists and is populated before proceeding.
+Call the `new-project-cartographer` sub-command to handle `STRUCTURE.md` generation and analyze the directory layout. Verify that the output file `.project/codebase/STRUCTURE.md` exists and is populated before proceeding.
 
 ```yaml
-- Call `/spec/new-project.cartographer`.
+- Call `/spec/new-project-cartographer`.
 - Validate `.project/codebase/STRUCTURE.md` file completeness.
 ```
 
 ### Phase 4: Delegate to Stylist
 
-Call the `/spec/new-project.stylist` sub-command to handle `CONVENTIONS.md` generation and analyze code conventions. Verify that the output file `.project/codebase/CONVENTIONS.md` exists and is populated before proceeding.
+Call the `/spec/new-project-stylist` sub-command to handle `CONVENTIONS.md` generation and analyze code conventions. Verify that the output file `.project/codebase/CONVENTIONS.md` exists and is populated before proceeding.
 
 ```yaml
-- Call `new-project.stylist`.
+- Call `new-project-stylist`.
 - Validate `.project/codebase/CONVENTIONS.md` file completeness.
 ```
 
 ### Phase 5: Delegate to Architect
 
-Call the `new-project.architect` sub-command to handle `ARCHITECTURE.md` generation and analyze the system's architecture. Verify that the output file `.project/codebase/ARCHITECTURE.md` exists and is populated before proceeding.
+Call the `new-project-architect` sub-command to handle `ARCHITECTURE.md` generation and analyze the system's architecture. Verify that the output file `.project/codebase/ARCHITECTURE.md` exists and is populated before proceeding.
 
 ```yaml
-- Call `/spec/new-project.architect`.
+- Call `/spec/new-project-architect`.
 - Validate `.project/codebase/ARCHITECTURE.md` file completeness.
 ```
 
