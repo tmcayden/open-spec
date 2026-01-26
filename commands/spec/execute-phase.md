@@ -1,5 +1,7 @@
 ---
 description: Execute all tasks in a feature phase using sequence-based parallel execution
+model: github-copilot/gpt-4.1
+temperature: 0.1
 permission:
   task:
     phase-executor: allow

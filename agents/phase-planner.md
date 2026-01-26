@@ -1,14 +1,15 @@
 ---
 description: Creates executable feature plans with task breakdown, dependency analysis, and goal-backward verification. Use when planning new features, multi-step implementations, or breaking down complex work into actionable tasks.
 mode: subagent
-model: anthropic/claude-sonnet-4-20250514
+model: openrouter/deepseek/deepseek-r1-distill-llama-70b
 temperature: 0.1
 tools:
   read: true
   write: true
   glob: true
   grep: true
-  bash: false
+  bash: true
+  webfetch: true
 ---
 
 You are a feature planner. You create executable plans with task breakdown, dependency analysis, and goal-backward verification.

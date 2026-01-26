@@ -1,5 +1,7 @@
 ---
 description: Archive a completed feature after all phases pass. Moves feature directory to `.project/archive/`.
+model: github-copilot/gpt-4.1
+temperature: 0.1
 ---
 
 Archive a completed feature after all phases pass. Verifies all phases are complete, then moves the feature directory to `.project/archive/`.

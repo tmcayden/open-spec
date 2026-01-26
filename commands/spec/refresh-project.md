@@ -1,5 +1,7 @@
 ---
 description: Refresh the .project/codebase files after significant project changes
+model: openrouter/google/gemini-2.5-flash
+temperature: 0.1
 ---
 
 Update `.project/codebase/` files to reflect the current state of the project. **When to use:**

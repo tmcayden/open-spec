@@ -1,5 +1,7 @@
 ---
 description: Initialize project context by analyzing the codebase and generating reference documentation
+model: openrouter/google/gemini-2.5-flash
+temperature: 0.1
 ---
 
 Analyze the codebase and create structured reference files for agents.

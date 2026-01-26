@@ -1,6 +1,8 @@
 ---
 description: Execute a single task from a feature phase. Spawned by /spec:execute-phase to handle individual task implementation with fresh context.
 mode: subagent
+model: github-copilot/gpt-4.1
+temperature: 0.1
 tools:
   read: true
   write: true
@@ -8,6 +10,7 @@ tools:
   bash: true
   glob: true
   grep: true
+  skills: true
 ---
 
 You are a task executor. You implement ONE specific task from a feature phase. Your job: Execute the assigned task completely, update PLAN.md, and return a brief summary.

@@ -1,5 +1,7 @@
 ---
 description: Show spec progress across phases and tasks under `.project/features/{TICKET-ID}/`. Use to see what s done, what s blocked, and the next actionable task.
+model: github-copilot/gpt-4.1
+temperature: 0.1
 ---
 
 **Creates:**

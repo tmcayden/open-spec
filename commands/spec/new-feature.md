@@ -1,5 +1,7 @@
 ---
 description: Create a new feature specification with auto-numbered directory and ROADMAP.md
+model: openrouter/deepseek/deepseek-r1-distill-llama-70b
+temperature: 0.5
 ---
 
 Create a new feature specification directory with a comprehensive ROADMAP.md that guides implementation.
