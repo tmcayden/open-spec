@@ -1,12 +1,8 @@
 #!/bin/bash
 # Open Code Framework Installation Script
 #
-# This script will install open-code agents, commands, and tools
+# This script will install open-code agents, commands, tools, and utils
 # to either a project's .opencode/ folder or ~/.opencode/
-#
-# Usage:
-#   ./install.sh [path]    # Install to project's .opencode/ (or ~/.opencode/ if no path)
-#   ./install.sh --help    # Show this help message
 
 set -e
 
@@ -23,9 +19,9 @@ show_help() {
     echo "  ./install.sh --help    # Show this help message"
     echo ""
     echo "Arguments:"
-    echo "  [path]     Optional path to a project directory."
-    echo "             If provided, files are installed to <path>/.opencode/"
-    echo "             If omitted, files are installed to ~/.opencode/"
+    echo "  [path]             Optional path to a project directory."
+    echo "                     If provided, files are installed to <path>/.opencode/"
+    echo "                     If omitted, files are installed to ~/.opencode/"
 }
 
 install_to_directory() {
@@ -33,7 +29,8 @@ install_to_directory() {
 
     echo "Installing Open Code Framework to: $target_dir"
 
-    mkdir -p "$target_dir"/{commands,agents,tools}
+    # Added 'utils' to the directory creation list
+    mkdir -p "$target_dir"/{commands,agents,tools,utils}
 
     if [ -d "$STAGING_DIR/commands" ]; then
         cp -r "$STAGING_DIR/commands"/* "$target_dir/commands/" 2>/dev/null || true
@@ -48,6 +45,11 @@ install_to_directory() {
     if [ -d "$STAGING_DIR/tools" ]; then
         cp -r "$STAGING_DIR/tools"/* "$target_dir/tools/" 2>/dev/null || true
         echo "  - Installed tools"
+    fi
+
+    if [ -d "$STAGING_DIR/utils" ]; then
+        cp -r "$STAGING_DIR/utils"/* "$target_dir/utils/" 2>/dev/null || true
+        echo "  - Installed utils"
     fi
 
     echo "Installation complete!"

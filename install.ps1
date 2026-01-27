@@ -1,11 +1,7 @@
 # Open Code Framework Installation Script for PowerShell
 #
-# This script will install open-code agents, commands, and tools
+# This script will install open-code agents, commands, tools, and utils
 # to either a project's .opencode/ folder or ~/.opencode/
-#
-# Usage:
-#   .\install.ps1 [path]    # Install to project's .opencode/ (or ~/.opencode/ if no path)
-#   .\install.ps1 --help    # Show this help message
 
 param(
     [string]$Path = ""
@@ -24,9 +20,9 @@ function Show-Help {
     Write-Host "  .\install.ps1 --help    # Show this help message"
     Write-Host ""
     Write-Host "Arguments:"
-    Write-Host "  [path]     Optional path to a project directory."
-    Write-Host "             If provided, files are installed to <path>\.opencode\"
-    Write-Host "             If omitted, files are installed to ~/.opencode\"
+    Write-Host "  [path]             Optional path to a project directory."
+    Write-Host "                     If provided, files are installed to <path>\.opencode\"
+    Write-Host "                     If omitted, files are installed to ~/.opencode\"
 }
 
 function Install-ToDirectory {
@@ -34,12 +30,13 @@ function Install-ToDirectory {
 
     Write-Host "Installing Open Code Framework to: $TargetDir"
 
-    # Create target directories
+    # Create target directories (including utils)
     New-Item -ItemType Directory -Force -Path "$TargetDir\commands" | Out-Null
     New-Item -ItemType Directory -Force -Path "$TargetDir\agents" | Out-Null
     New-Item -ItemType Directory -Force -Path "$TargetDir\tools" | Out-Null
+    New-Item -ItemType Directory -Force -Path "$TargetDir\utils" | Out-Null
 
-# Copy commands
+    # Copy commands
     if (Test-Path "$StagingDir\commands") {
         Get-ChildItem "$StagingDir\commands" | ForEach-Object {
             Copy-Item $_.FullName "$TargetDir\commands\" -Force -Recurse
@@ -61,6 +58,14 @@ function Install-ToDirectory {
             Copy-Item $_.FullName "$TargetDir\tools\" -Force -Recurse
         }
         Write-Host "  - Installed tools"
+    }
+
+    # Copy utils
+    if (Test-Path "$StagingDir\utils") {
+        Get-ChildItem "$StagingDir\utils" | ForEach-Object {
+            Copy-Item $_.FullName "$TargetDir\utils\" -Force -Recurse
+        }
+        Write-Host "  - Installed utils"
     }
 
     Write-Host "Installation complete!"
