@@ -34,6 +34,7 @@ The user has provided a list of files to **ignore** in the `--message` argument 
       - **Do NOT** read binary files.
       - **Do NOT** read files in the ignore list.
       - **Large Files:** If a file is significantly large (approx > 2500 lines), use a command sequence (like `head -n 2000 filename`) to read only the first 2000 lines. Do not ingest the whole file.
+      - **AVOID** files that look like they are part of a node_modules build or an external library. If it doesn't look like it is code applicable to the application, do not read it. Document it as an external file or library. For files that would look generated or look like build output, also ignore and document the reason it was ignored.
 3.  **Read Sub-Context (Child Folders):**
     - Identify direct subdirectories.
     - **Do NOT** recurse into them to read their source code.
