@@ -1,7 +1,6 @@
 ---
 description: Execute a single task from a feature phase. Spawned by /spec:execute-phase to handle individual task implementation with fresh context.
 mode: subagent
-model: github-copilot/gpt-4.1
 temperature: 0.1
 tools:
   read: true

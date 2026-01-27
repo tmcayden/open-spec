@@ -1,6 +1,5 @@
 ---
 description: Initialize project context by analyzing the codebase and generating reference documentation
-model: openrouter/google/gemini-2.5-flash
 temperature: 0.1
 ---
 

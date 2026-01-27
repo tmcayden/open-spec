@@ -1,7 +1,6 @@
 ---
 description: Creates executable feature plans with task breakdown, dependency analysis, and goal-backward verification. Use when planning new features, multi-step implementations, or breaking down complex work into actionable tasks.
 mode: subagent
-model: openrouter/deepseek/deepseek-r1-distill-llama-70b
 temperature: 0.1
 tools:
   read: true

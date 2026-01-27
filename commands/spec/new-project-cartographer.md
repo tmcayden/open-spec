@@ -1,7 +1,6 @@
 ---
 description: Map the project directory to create STRUCTURE.md.
 subtask: true
-model: openrouter/google/gemini-2.5-flash
 temperature: 0.1
 ---
 
