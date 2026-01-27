@@ -1,7 +1,6 @@
 ---
 description: Analyze technologies and create STACK.md for the project.
 subtask: true
-model: openrouter/google/gemini-2.5-flash
 temperature: 0.1
 ---
 

@@ -1,7 +1,6 @@
 ---
 description: Capture project architecture details in ARCHITECTURE.md.
 subtask: true
-model: openrouter/google/gemini-2.5-flash
 temperature: 0.1
 ---
 

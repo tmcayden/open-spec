@@ -1,7 +1,6 @@
 ---
 description: Break down a feature's ROADMAP.md phases into detailed PLAN.md files by spawning planner agents
 subtask: true
-model: openrouter/deepseek/deepseek-r1-distill-llama-70b
 temperature: 0.1
 permission:
   task:
@@ -216,7 +215,7 @@ The plan must be an executable prompt with:
 
 **Spawn Planner Agent:**
 
-Use the Task tool to invoke the phase-planner subagent:
+Invoke the phase-planner subagent:
 
 ```
 @phase-planner
