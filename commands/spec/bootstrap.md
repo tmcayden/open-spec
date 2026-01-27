@@ -63,7 +63,7 @@ The file must use Markdown and include:
     - Coding style rules observed.
     - Architectural constraints (e.g., "Always use `ServiceX` for logging").
     - Common base classes or interfaces.
-    - Sample code snippets for recurring patterns for future developers to follow.
+    - Sample code snippets for recurring patterns for future developers to follow. Do not provide examples for useless conventions, such as javascript file imports using '@' shorthand or basic things that don't matter. Provide examples of conventions that are clearly defined as a business convention. Language specific conventions are fine, just make sure they are useful. Be specific with these examples, using actual code snippets where possible. We want to ensure that the pattern is clear, the example is realistic, and there is little room to misinterpret the conventions. Do not be afraid to put multiple examples if needed. We can not ever have too many examples.
 4.  **## Critical Files**: Briefly describe the most important files in this specific directory (not children).
 5.  **## "Gotchas" / Red Flags**: Anything an agent should be careful about (e.g., "This file is auto-generated, do not edit manually").
 6.  **Continual Improvement**: Instruct future agents or users to continually update this document as new conventions are discovered, created, or understanding changes. For example, if the user has to clarify something and uses words like 'always', 'never', 'most of the time', etc. it should be in this file, or a parent file. Determine first if the sentiment is that it would only be applicable to a specific folder, or if it might be applicable to an outer folder, even up to the parent project.
