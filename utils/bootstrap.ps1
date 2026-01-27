@@ -22,7 +22,7 @@ if ($env:NUMBER_OF_PROCESSORS) {
 
 # Manual Clamp for compatibility with older .NET versions
 $rawJobs = [math]::Floor($logicalCores * 2)
-$MaxConcurrentJobs = [math]::Max(2, [math]::Min($rawJobs))
+$MaxConcurrentJobs = [math]::Max(2, $rawJobs)
 
 if (-not (Test-Path $Root)) {
     Write-Host "❌ Error: Path '$Root' not found." -ForegroundColor Red
